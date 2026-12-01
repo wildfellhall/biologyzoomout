@@ -5,6 +5,7 @@ import {esc} from '../node-detail.js';
 import {divisionDiagram} from '../division-diagram.js';
 import {mechanismDiagram} from './mechanism-diagrams.js';
 import {quantitativeDiagram} from './quantitative-diagrams.js';
+import {diagramText} from './diagram-layout.js';
 const curves=new Map();
 function curve(kind,condition){const key=`${kind}:${condition}`;if(!curves.has(key))curves.set(key,Array.from({length:41},(_,i)=>sampleLab(kind,i/40,condition)));return curves.get(key);}
 const idFor=topic=>`topic-${topic.replace('.','-')}`;
@@ -22,7 +23,7 @@ export function courseDiagram(topic,s){
   s.distribution.forEach((v,i)=>{const x=55+i*175,f=total?v/total:0;shape+=`<rect x="${x}" y="${91-65*f}" width="85" height="${65*f}" rx="3" fill="${['#638776','#c3a06b','#a68aab'][i]}"/>`+text(x+42,17,`${(f*100).toFixed(1)}%`,'middle')+text(x+42,112,names[i],'middle');});
  }else if(['sequence','transcription','translation'].includes(lab.visual)){
   const parts=c.sim==='transcription'?(s.condition==='blocked'?['Transcription blocked','No new RNA']:s.spliced?(s.exons?(s.condition==='skip'?['Exon A','Exon C']:['Exon A','Exon B','Exon C']):['No mature RNA']):['Pre-mRNA','Processing pending']):s.codons||[];
-  const width=Math.min(110,510/Math.max(1,parts.length));parts.forEach((v,i)=>{const x=35+i*width;shape+=`<rect x="${x}" y="28" width="${width-8}" height="32" rx="4" fill="${i===s.current?'#dce6d6':'#e8e9df'}" stroke="#a0b09c"/>`+text(x+(width-8)/2,49,v,'middle');});shape+=text(35,93,c.sim==='translation'?(s.chain.join('–')||'No residues yet'):s.frameshift?'Downstream reading frame shifted':c.sim==='transcription'?'DNA sequence retained':'Reading frame preserved');
+  const width=510/Math.max(1,parts.length);parts.forEach((v,i)=>{const x=35+i*width;shape+=`<g class="diagram-card"><rect x="${x}" y="20" width="${width-8}" height="52" rx="4" fill="${i===s.current?'#dce6d6':'#e8e9df'}" stroke="#a0b09c"/>`+diagramText(v,{x:x+8,y:25,width:width-24,height:42})+'</g>';});shape+=text(35,104,c.sim==='translation'?(s.chain.join('–')||'No residues yet'):s.frameshift?'Downstream reading frame shifted':c.sim==='transcription'?'DNA sequence retained':'Reading frame preserved');
  }else if(lab.visual==='meiosis'||lab.visual==='division'){
   const meiosis=lab.visual==='meiosis',divided=meiosis?s.t>=.5:s.divides&&s.t>=.85;
   const counts=meiosis?(s.t>=.9?s.distribution:s.t>=.5?(s.nondisjunction?[3,1]:[2,2]):[4]):divided?[4,4]:[4];

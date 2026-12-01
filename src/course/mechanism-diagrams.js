@@ -1,18 +1,19 @@
 import {esc} from '../node-detail.js';
 import {transportPositions} from './visual-state.js';
+import {flowCards,diagramText} from './diagram-layout.js';
 const green='#547c65',gold='#c3a06b',red='#b95c43',blue='#6f98a4';
 const t=(x,y,value,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${esc(value)}</text>`;
 const line=(a,b,color=green,dash=false)=>`<path d="M${a.join(' ')}L${b.join(' ')}" stroke="${color}" stroke-width="2.5" ${dash?'stroke-dasharray="5 4"':''} fill="none"/>`;
 const dot=(x,y,r=8,color=green)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
 const box=(x,y,w,h,color='#e7ece1')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${color}" stroke="#a3b39d"/>`;
-function flow(items,relations=['→','→']){
- return items.map(([title,value],i)=>{const x=20+i*190;return box(x,58,170,83)+t(x+85,86,title)+t(x+85,116,value)+(i<2?t(x+180,105,relations[i]):'');}).join('');
-}
-const note=value=>t(295,195,value);
-const svg=(kind,title,body)=>`<svg class="lesson-diagram concept-diagram" data-diagram="${kind}" data-visual-type="mechanism" viewBox="0 0 590 220" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title>${body}</svg>`;
+const svg=(kind,title,body,compact)=>`<svg class="lesson-diagram concept-diagram" data-diagram="${kind}" data-visual-type="mechanism" viewBox="0 0 ${compact?'320 390':'590 255'}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title>${body}</svg>`;
 export const mechanismKinds=new Set(['water','elements','polymer','carbohydrate','lipid','nucleic','dna-structure','folding','organelles','cell-size','membrane-fluidity','permeability','active-transport','channel','osmosis','vesicles','compartments','endosymbiosis','coupling','photosynthesis','respiration','communication','reception','cascade','recombination','gene-regulation','specialization','origin','response','community','biodiversity','disturbance','replication']);
 export function mechanismDiagram(kind,s){
  if(!mechanismKinds.has(kind))return null;
+ const compact=typeof matchMedia==='function'&&matchMedia('(max-width: 639px)').matches;
+ let hasFlow=false;
+ const flow=(items,relations)=>{hasFlow=true;return flowCards(items,relations,compact);};
+ const note=value=>diagramText(value,hasFlow&&compact?{x:14,y:328,width:292,height:57}:{x:20,y:205,width:550,height:40});
  let title='',body='';
  if(kind==='water'){
   title='Water polarity and intermolecular hydrogen bonds';
@@ -96,5 +97,5 @@ export function mechanismDiagram(kind,s){
  }else if(kind==='replication'){
   title='Leading and lagging strand synthesis at a replication fork';body=flow([['Templates opened',`${Math.floor(s.unwound)} / 28 positions`],['New DNA',`Leading ${s.leading} / lagging ${s.lagging.length}`],['Fragment joins',s.sealed?'Nicks sealed':s.lagging.length?`${s.nicks} unsealed nicks`:'No fragments yet']])+note('New DNA is made 5′ → 3′; lagging fragments need repeated starts.');
  }
- return svg(kind,title,body);
+ return svg(kind,title,body,hasFlow&&compact);
 }

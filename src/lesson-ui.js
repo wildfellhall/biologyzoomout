@@ -21,6 +21,8 @@ export function createLessonUI(api){
   <div class="lesson-footer"><button id="lesson-back">← Back</button><span id="lesson-up-next" aria-hidden="true"></span><button id="lesson-next">Continue →</button></div>
   </section>`);
  const panel=$('#lesson-panel');
+ const diagramMedia=matchMedia('(max-width: 639px)');
+ diagramMedia.addEventListener('change',()=>{lastDiagram='';onFrame(api.scene.processSnapshot);});
  const persist=()=>{persistent=saveProgress(progress,storage);};
  const lesson=()=>active==='review'?reviewQueue[reviewIndex]?.lesson:lessonById(active);
  const step=()=>active==='review'?reviewQueue[reviewIndex]?.step:lesson()?.steps[stepIndex];

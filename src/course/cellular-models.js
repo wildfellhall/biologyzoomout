@@ -3,6 +3,7 @@ import {ball,rod,path,organic,mesh,surface,group,rim} from '../surfaces.js';
 import {cellAnatomy,organelleAnatomy} from '../detailed-models.js';
 import {sampleLab} from './labs.js';
 import {clamp,ramp,point,transportPositions} from './visual-state.js';
+import {makeEnergyLesson} from './energy-models.js';
 const C={head:'#8daaa0',tail:'#c5ab77',cargo:'#60b8b9',active:'#d9b85d',inactive:'#8094a0',red:'#b96650'};
 const box=(a,b)=>new THREE.Box3(new THREE.Vector3(...a),new THREE.Vector3(...b));
 function carrier(parent){const g=group(parent);organic(g,[0,0,0],[.22,.22,.22],'#caa0af',{cut:true});rim(g,[.22,.22],'#e3bcc4',.015);return g;}
@@ -22,6 +23,7 @@ function membrane(parent,{pore=false}={}){
  return tails;
 }
 export function makeCellularLesson(kind,visual){
+ if(kind==='photosynthesis'||kind==='respiration'){makeEnergyLesson.call(this,kind);return true;}
  const supported=['organelles','cell-size','lipid','membrane-fluidity','permeability','active-transport','channel','osmosis','vesicles','compartments','endosymbiosis','enzyme','enzyme-environment','coupling','photosynthesis','respiration','communication','reception','cascade'];
  if(!supported.includes(kind))return false;
  const root=this.root,updates=[];
@@ -95,21 +97,6 @@ export function makeCellularLesson(kind,visual){
   const status=label('',[.5,1.8,.5]);
   const extra=Array.from({length:7},(_,i)=>protein(root,[2.7+(i%2)*.35,-1.2+(Math.floor(i/2))*.65,-.3],C.active,.08));
   updates.push(s=>{const activity=kind==='enzyme'?1:s.value/100;reaction.update({t:s.t*activity});extra.forEach(p=>p.visible=kind==='enzyme'&&s.substrate>1);status.textContent=kind==='enzyme'?`Substrate ${s.substrate} · initial rate ${s.value.toFixed(2)}`:`pH ${s.ph} · relative activity ${s.value.toFixed(1)}%`;});return finish();
- }
- if(visual==='photosynthesis'||visual==='respiration'){
-  const light=visual==='photosynthesis';this.makeOrganelle(light?'chloroplast':'mitochondrion');const reaction=this.processRig;
-  bounds=box([-3.2,-3.3,-1.2],[3.3,2.2,2]);
-  const carbon=Array.from({length:6},()=>protein(root,[0,0,0],C.red,.065));
-  const product=Array.from({length:4},()=>protein(root,[0,0,0],C.cargo,.09));
-  const loop=path(root,Array.from({length:41},(_,i)=>[Math.cos(i/40*Math.PI*2)*.6,1.25+Math.sin(i/40*Math.PI*2)*.3,.8]),.025,C.active);
-  label(light?'Stromal carbon fixation':'Carbon oxidation / carrier reduction',[0,1.95,.5]);
-  label(light?'CO₂':'CO₂ released',[light?-1.3:2.3,1.6,1],s=>light?!!s?.carbon:!!s?.oxygen);
-  updates.push(s=>{
-   const input=light?(s.light?1:0):(s.oxygen?1:0);reaction.update({...s,energyInput:input,coupling:input});
-   loop.visible=light?s.light&&s.carbon:s.oxygen;
-   carbon.forEach((c,i)=>{c.visible=light?s.carbon:s.oxygen;const u=clamp(s.t*1.5-i*.06);c.position.set(...(light?point([-2.8,1.3,.8],[-.6,1.3,.8],u):point([.6,1.3,.8],[2.9,1.5,.8],u)));});
-   product.forEach((p,i)=>{p.visible=light?s.value>(i*3):s.recycled&&s.t>.2;p.position.set(1+i*.36,1.25,.8);});
-  });return finish();
  }
  if(visual==='energy'){
   const enzyme=organic(root,[0,0,0],[.85,.7,.55],'#759cab',{roughness:.16});
