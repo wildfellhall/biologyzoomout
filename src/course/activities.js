@@ -3,6 +3,8 @@ import {courseContent} from './content.js';
 import {labs,sampleLab} from './labs.js';
 import {esc} from '../node-detail.js';
 import {divisionDiagram} from '../division-diagram.js';
+import {mechanismDiagram} from './mechanism-diagrams.js';
+import {quantitativeDiagram} from './quantitative-diagrams.js';
 const curves=new Map();
 function curve(kind,condition){const key=`${kind}:${condition}`;if(!curves.has(key))curves.set(key,Array.from({length:41},(_,i)=>sampleLab(kind,i/40,condition)));return curves.get(key);}
 const idFor=topic=>`topic-${topic.replace('.','-')}`;
@@ -12,12 +14,14 @@ const text=(x,y,value,anchor='start')=>`<text x="${x}" y="${y}" text-anchor="${a
 export function courseDiagram(topic,s){
  const c=courseContent.find(c=>c.topic===topic),lab=labs[c.sim];if(!s)return '';
  if(c.sim==='mitosis'||c.sim==='meiosis')return divisionDiagram(s);
+ const mechanism=mechanismDiagram(c.sim,s);if(mechanism)return mechanism;
+ const quantitative=quantitativeDiagram(c.sim,s);if(quantitative)return quantitative;
  let shape='';
  if(['inheritance','distribution'].includes(lab.visual)&&s.distribution){
-  const total=s.distribution.reduce((a,b)=>a+b,0),names=lab.visual==='inheritance'?(c.sim==='nonmendel'?['Red','Pink','White']:['AA','Aa','aa']):['Class 1','Class 2','Class 3'];
+  const total=s.distribution.reduce((a,b)=>a+b,0),names=lab.visual==='inheritance'?(c.sim==='nonmendel'?['Red','Pink','White']:['AA','Aa','aa']):c.sim==='variation'?['Sensitive','Intermediate','Tolerant']:['Low trait','Intermediate','High trait'];
   s.distribution.forEach((v,i)=>{const x=55+i*175,f=total?v/total:0;shape+=`<rect x="${x}" y="${91-65*f}" width="85" height="${65*f}" rx="3" fill="${['#638776','#c3a06b','#a68aab'][i]}"/>`+text(x+42,17,`${(f*100).toFixed(1)}%`,'middle')+text(x+42,112,names[i],'middle');});
  }else if(['sequence','transcription','translation'].includes(lab.visual)){
-  const parts=c.sim==='transcription'?(s.spliced?(s.exons?(s.condition==='skip'?['Exon A','Exon C']:['Exon A','Exon B','Exon C']):['No mature RNA']):['Pre-mRNA','Processing pending']):s.codons||[];
+  const parts=c.sim==='transcription'?(s.condition==='blocked'?['Transcription blocked','No new RNA']:s.spliced?(s.exons?(s.condition==='skip'?['Exon A','Exon C']:['Exon A','Exon B','Exon C']):['No mature RNA']):['Pre-mRNA','Processing pending']):s.codons||[];
   const width=Math.min(110,510/Math.max(1,parts.length));parts.forEach((v,i)=>{const x=35+i*width;shape+=`<rect x="${x}" y="28" width="${width-8}" height="32" rx="4" fill="${i===s.current?'#dce6d6':'#e8e9df'}" stroke="#a0b09c"/>`+text(x+(width-8)/2,49,v,'middle');});shape+=text(35,93,c.sim==='translation'?(s.chain.join('–')||'No residues yet'):s.frameshift?'Downstream reading frame shifted':c.sim==='transcription'?'DNA sequence retained':'Reading frame preserved');
  }else if(lab.visual==='meiosis'||lab.visual==='division'){
   const meiosis=lab.visual==='meiosis',divided=meiosis?s.t>=.5:s.divides&&s.t>=.85;
@@ -40,17 +44,8 @@ export function courseDiagram(topic,s){
   }
   shape+=text(48,15,`Genotype A: ${s.a.toFixed(1)}`)+text(330,15,`Genotype B: ${s.b.toFixed(1)}`)+text(40,33,'8','end')+text(40,100,'0','end')+text(48,113,'0')+text(535,113,'1','end')+text(295,125,'Environment (relative scale)','middle');
  }else if(c.sim==='energy-flow'){
-  s.distribution.forEach((v,i)=>{const x=24+i*190;shape+=`<rect x="${x}" y="20" width="160" height="57" rx="5" fill="#e5e8dc" stroke="#a0b09c"/>`+text(x+80,41,['Producer','Primary consumer','Secondary consumer'][i],'middle')+text(x+80,64,`${v.toFixed(0)} energy units`,'middle');if(i<2)shape+=text(x+173,54,'→','middle');});
+  s.distribution.forEach((v,i)=>{const x=24+i*190;shape+=`<rect x="${x}" y="20" width="160" height="57" rx="5" fill="#e5e8dc" stroke="#a0b09c"/>`+text(x+80,41,['Producer','Primary consumer','Secondary consumer'][i],'middle')+text(x+80,64,`${v.toFixed(0)} kJ`,'middle');if(i<2)shape+=text(x+173,54,'→','middle');});
   shape+=text(295,112,`${(s.efficiency*100).toFixed(0)}% transferred at each step; remainder not passed to that consumer`,'middle');
- }else{
-  const points=curve(c.sim,s.condition),values=points.map(p=>p.value),min=Math.min(0,...values),max=Math.max(1,...values),range=max-min||1;
-  const x=t=>48+t*475,y=v=>94-(v-min)/range*64;
-  shape+=`<path d="M48 22V94H535" fill="none" stroke="#adb8a6"/>`;
-  const displayed=points.filter(p=>p.t<=s.t+1e-6);if(displayed.length)shape+=`<path d="${displayed.map((p,i)=>`${i?'L':'M'}${x(p.t)},${y(p.value)}`).join(' ')}" fill="none" stroke="#547c65" stroke-width="3"/>`;
-  shape+=`<circle cx="${x(s.t)}" cy="${y(s.value)}" r="4" fill="#b95c43"/>`;
-  shape+=text(48,14,lab.measure)+text(42,32,max.toFixed(max<2?2:0),'end')+text(42,97,min.toFixed(0),'end') +text(285,125,s.axis==='Model progress'?'Model progress (%)':s.axis,'middle');
-  const end=s.axis==='Generation'?12:s.axis==='PCR cycle'?8:s.axis==='Time (model units)'?10:100;
-  for(const u of [0,.5,1])shape+=text(x(u),110,String(u*end),'middle');
- }
- return `<svg class="lesson-diagram" viewBox="0 0 590 130" role="img" aria-label="${esc(lab.measure)}; ${esc(s.metrics.map(m=>m.join(': ')).join('; '))}">${shape}</svg>`;
+ }else throw new Error(`No relevant lesson diagram for ${c.sim}`);
+ return `<svg class="lesson-diagram" data-diagram="${c.sim}" data-visual-type="${lab.visual==='reaction-norm'?'graph':'concept'}" viewBox="0 0 590 130" role="img" aria-label="${esc(c.objective)}; ${esc(s.metrics.map(m=>m.join(': ')).join('; '))}">${shape}</svg>`;
 }

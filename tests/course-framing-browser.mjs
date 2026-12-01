@@ -24,7 +24,7 @@ try{
    checks.push(`${topic}: model fits ${viewport.width}px viewport`);
    if(['1-5','1-6','6-4'].includes(topic)){
     await p.locator('#lesson-exit').click();
-    const expected={'1-5':'phospholipid','1-6':'dna','6-4':'ribosome'}[topic];
+    const expected={'1-5':'molecules','1-6':'dna','6-4':'ribosome'}[topic];
     assert.equal(await p.locator('#scene').getAttribute('data-model'),expected);
    }
   }

@@ -84,6 +84,7 @@
 .activity-tabs button[aria-selected=true] { color:var(--accent); border-bottom-color:var(--accent); }
 .lesson-diagram { width:100%; height:auto; display:block; margin:10px auto 28px; }
 .lesson-diagram text { font:12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+.concept-diagram text { font-size:15px; fill:var(--ink); }
 #lesson-cue-text { font-size:clamp(15px,1.1vw,18px); line-height:1.75; color:var(--ink); margin:0 0 24px; }
 #lesson-cue-text,.experiment-question,#check-pane>p { max-width:66ch; }
 #lesson-stages,.lesson-references { font-size:12px; line-height:1.7; color:var(--muted); margin-top:26px; }

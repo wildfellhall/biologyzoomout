@@ -1,8 +1,8 @@
 {
-  "retrievedOn": "2026-11-18",
-  "moleculeCount": 29,
+  "retrievedOn": "2026-12-01",
+  "moleculeCount": 31,
   "aminoAcidCount": 20,
-  "atoms": 647,
+  "atoms": 987,
   "formulaAndBondChecks": "passed",
   "proteinAtoms": 327,
   "proteinResidues": 46,

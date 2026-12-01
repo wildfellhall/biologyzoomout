@@ -1,6 +1,7 @@
 import {makeDivisionModel} from './division-model.js';
 import {makeNucleosome,makeChromatin} from './chromatin-model.js';
 import {makePeptide} from './molecular-reactions.js';
+import {makeLipidDroplet} from './course/lipid-model.js';
 import * as THREE from 'three';
 import {ball,rod,path,organic,rim,mesh,surface,group,tag} from './surfaces.js';
 import {terrain} from './landscapes.js';
@@ -22,6 +23,7 @@ function photosystem(parent,scale=1){
  return tag(g,'photosystem','Photosystem II','APBIO-3.4-02');
 }
 export const pathwayBuilders={
+ 'lipid-droplet':makeLipidDroplet,
  'free-ribosome'(){this.makeStructure('ribosome');this.root.traverse(o=>{if(o.userData.inspect==='ribosome'){o.userData.inspect='free-ribosome';o.userData.label='Free ribosome';}});},
  tonoplast(){this.makeMembrane();},
  tree(){tree(this.root,0,0,1.5);terrain(this.root).scale.set(.35,.6,.35);groundCover(this.root,1.6);},

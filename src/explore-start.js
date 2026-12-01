@@ -3,7 +3,7 @@ import {formulaHTML} from './content.js';
 import {esc} from './node-detail.js';
 import './explore-start.css';
 
-const families=[['water','Water'],['carbohydrates','Sugars'],['nucleotides','Nucleotides & bases'],['lipids','Lipid components'],['amino-acids','Amino acids']];
+const families=[['water','Water'],['carbohydrates','Sugars'],['nucleotides','Nucleotides & bases'],['lipids','Fats, oils & lipid components'],['amino-acids','Amino acids']];
 export function createExploreStart({molecules,onRoute,onStart}){
  const page=document.createElement('main');page.id='explore-start';page.hidden=true;page.setAttribute('aria-labelledby','explore-start-title');document.querySelector('#app').append(page);
  let view='molecules',context='plant',family='all';

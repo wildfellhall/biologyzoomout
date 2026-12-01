@@ -5,6 +5,7 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {fatMolecules} from '../src/lipid-chemistry.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'public/data');
@@ -99,6 +100,10 @@ for(const spec of specs){
   console.log(`${m.id}: CID ${m.cid}, ${m.formula}, ${m.atoms.length} atoms, ${m.bonds.length} bonds`);
  }catch(error){skipped.push({id:spec.id,name:spec.name,reason:error.message});console.log(`SKIP ${spec.id}: ${error.message}`);}
 }
+// PubChem does not provide conformers for these flexible triglycerides. Keep
+// their authored teaching geometry and molecular-identity sources explicit.
+for(const molecule of fatMolecules){validate(molecule);molecules.push(molecule);}
+await writeFile(path.join(out,'molecules.json'),JSON.stringify(molecules));
 const proteinPath=path.join(out,'protein.json');
 let protein;
 try{if(!refresh)protein=JSON.parse(await readFile(proteinPath,'utf8'));}catch{}

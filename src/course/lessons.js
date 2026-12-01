@@ -8,7 +8,7 @@ const context={1:['water','molecules'],2:['membrane','plant-cell'],3:['respirati
 // Leaving a teaching model returns to a relevant, already-justified biological path.
 const topicContext={
  '1.2':['translation','molecules'],'1.3':['starch','amylose'],'1.4':['starch','amylose'],
- '1.5':['membrane','phospholipid'],'1.6':['dna','dna'],'1.7':['seed-protein','protein'],
+ '1.5':['fat-storage','molecules'],'1.6':['dna','dna'],'1.7':['seed-protein','protein'],
  '2.3':['membrane','membrane'],'2.4':['membrane','membrane'],'2.5':['membrane','membrane'],
  '2.6':['membrane','membrane'],'2.7':['membrane','animal-cell','animal'],'2.8':['translation','rough-er'],
  '2.9':['respiration','mitochondrion'],'2.10':['mitochondrial-dna','mitochondrion'],

@@ -125,7 +125,8 @@ try {
       else if (selection.node) openNode(selection.node);
       else if (selection.atom) {
         $('#picked-atom').hidden = false;
-        $('#picked-atom').innerHTML = `<span class="atom-symbol" style="--atom-color:${elements[selection.atom.element]?.color || '#aaa'}">${esc(selection.atom.element)}</span><div><b>${esc(selection.element)}</b><small>Atom ${esc(selection.atom.id)}</small></div><button class="icon-button" aria-label="Close atom information">${icon('close')}</button>`;
+        const part=selection.atom.part?.replace('glycerol','glycerol backbone').replace('ester','ester linkage').replace('chain-','fatty-acid chain ');
+        $('#picked-atom').innerHTML = `<span class="atom-symbol" style="--atom-color:${elements[selection.atom.element]?.color || '#aaa'}">${esc(selection.atom.element)}</span><div><b>${esc(selection.element)}</b><small>Atom ${esc(selection.atom.id)}${part?` · ${esc(part)}`:''}</small></div><button class="icon-button" aria-label="Close atom information">${icon('close')}</button>`;
         $('#picked-atom button').onclick = () => $('#picked-atom').hidden = true;
       }
     },

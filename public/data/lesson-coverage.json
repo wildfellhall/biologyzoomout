@@ -93,7 +93,7 @@
       "title": "Lipids",
       "lesson": "topic-1-5",
       "status": "lesson_available",
-      "model": "membrane",
+      "model": "triglyceride",
       "experiment": "lipid",
       "relatedLearningObjectives": [
         "1.5.A"

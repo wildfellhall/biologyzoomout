@@ -6,6 +6,7 @@ export const pathSources={
  nucleosome:'https://www.genome.gov/genetics-glossary/Nucleosome',
  division:'https://www.ncbi.nlm.nih.gov/books/NBK430708/',
  lipid:'https://openstax.org/books/biology-2e/pages/5-1-components-and-structure',
+ storage:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7732727/',
  sugar:'https://openstax.org/books/biology-2e/pages/3-2-carbohydrates',
  protein:'https://openstax.org/books/biology-2e/pages/15-5-ribosomes-and-protein-synthesis',
  light:'https://openstax.org/books/biology-2e/pages/8-2-the-light-dependent-reactions-of-photosynthesis',
@@ -14,6 +15,7 @@ export const pathSources={
 };
 const info=(name,summary,node,children=[],source='cell',note='Procedural scientific illustration. Shapes, colors, and dimensions are representative.')=>({name,summary,nodes:[node],children,source:{label:'Biological reference',url:pathSources[source]},note,formula:'',legend:[]});
 export const pathwayInfo={
+ 'lipid-droplet':info('Lipid droplet','Neutral storage lipids occupy a core surrounded by one phospholipid surface layer.','APBIO-1.5-01',[],'storage','Cutaway teaching model. Small three-tail symbols represent triglycerides; the surface is a phospholipid monolayer, not a bilayer.'),
  'free-ribosome':info('Free ribosome','A cytosolic ribosome translates a protein without attachment to the ER.','APBIO-6.4-01',['polypeptide'],'protein'),
  tonoplast:info('Tonoplast','A selectively permeable membrane encloses the central vacuole.','APBIO-2.1-08',['phospholipid']),
  tree:info('Woodland tree','One tree is a member of a population of the same species.','APBIO-8.3-01',[],'levels','Representative woodland tree; species-specific anatomy is not modeled.'),
@@ -41,6 +43,7 @@ export const pathwayInfo={
 
 const step=(model,label,size,stage)=>({key:model,id:model,label,size,stage});
 const catalog={
+ 'lipid-droplet':step('lipid-droplet','Lipid droplet','~0.5–2 μm',3),
  golgi:step('golgi','Golgi apparatus','~1 μm',3),'smooth-er':step('smooth-er','Smooth ER','~1 μm region',3),
  'free-ribosome':step('free-ribosome','Free ribosome','~25 nm',3),tonoplast:step('tonoplast','Tonoplast','~5–10 nm thick',2),
  tree:step('tree','Tree','~10 m',5),'tree-population':step('tree-population','Tree population','~100 m',6),
@@ -61,6 +64,7 @@ const catalog={
  'chloroplast-atp-synthase':step('chloroplast-atp-synthase','ATP synthase','~10 nm',1),nucleolus:step('nucleolus','Nucleolus','~1 μm',3),
 };
 export const pathways={
+ 'fat-storage':{name:'Fats & oils',molecule:'triolein',organisms:['plant','animal'],models:['molecules','lipid-droplet']},
  renewal:{name:'Cell renewal',molecule:'adenine',organisms:['animal'],models:['molecules','dna','nucleosome','chromatin','chromosome','nucleus','mitotic-cell'],suffix:'renewal'},
  germline:{name:'Germ line & meiosis',molecule:'adenine',organisms:['animal'],models:['molecules','dna','nucleosome','chromatin','chromosome','nucleus','meiotic-cell'],suffix:'germline'},
  woodland:{name:'Woodland trees',organisms:['plant'],models:['tree','tree-population'],suffix:'woodland'},
@@ -92,6 +96,8 @@ const suffixes={
 };
 const relations=new Map();
 function edge(from,to,relation,reason,source='cell') {relations.set(`${from}>${to}`,{from,to,relation,reason,source:pathSources[source]});}
+edge('molecules','lipid-droplet','stored in','Triglycerides are neutral storage lipids in the core of lipid droplets. They are not the amphipathic phospholipids that form membrane bilayers.','storage');
+for(const cell of ['plant-cell','animal-cell'])edge('lipid-droplet',cell,'contained in','Lipid droplets store neutral lipids within plant and animal cells.','storage');
 edge('molecules','amylose','building block','Glucose-derived residues form amylose. The stored free-glucose conformer is the beta anomer; the polymer contains alpha-linked residues.','sugar');
 edge('molecules','dna','component','Adenine is one of the nitrogenous bases in DNA. This is a component relationship, not a reaction animation.','dna');
 edge('dna','nucleosome','wrapped around histones in','The selected DNA segment is packaged around a histone core.','nucleosome');
@@ -153,6 +159,7 @@ edge('ecosystem','biosphere','part of','This ecosystem is part of the global bio
 
 const specialParents={nucleolus:['nucleus'], 'nuclear-pore':['nucleus'],lysosome:[],centrosome:[],vacuole:[],'cell-wall':[],golgi:[],'smooth-er':[],peroxisome:[],vesicle:[],cytoskeleton:[]};
 export function pathForMolecule(molecule,current='starch') {
+ if(['tristearin','triolein'].includes(molecule.id))return 'fat-storage';
  if(molecule.id==='water')return 'water';if(molecule.id==='atp')return current==='chloroplast-atp'?'chloroplast-atp':'respiration';if(molecule.id==='adenine')return ['renewal','germline','rna','nucleolar-rna','mitochondrial-dna','chloroplast-dna'].includes(current)?current:'dna';if(molecule.id==='ribose')return current==='nucleolar-rna'?'nucleolar-rna':'rna';
  if(molecule.family==='amino-acids')return ['enzymes','free-translation'].includes(current)?current:'translation';if(molecule.family==='lipids')return current==='tonoplast'?'tonoplast':'membrane';return 'starch';
 }
@@ -178,6 +185,7 @@ export function buildPath(pathId='starch',organism='plant') {
  return {id:pathId,name:definition.name,organism,organisms:definition.organisms,molecule:definition.molecule,steps,edges};
 }
 export function routeForModel(model,organism='plant',preferred='starch',container=null) {
+ if(model==='lipid-droplet')return buildPath('fat-storage',organism);
  if(model==='polypeptide'&&container==='free-ribosome')return buildPath('free-translation',organism);
  if(model==='rrna'&&container==='nucleolus')return buildPath('nucleolar-rna',organism);
  const current=buildPath(preferred,organism);

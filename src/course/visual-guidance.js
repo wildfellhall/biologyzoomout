@@ -1,5 +1,11 @@
 // Short explanations follow the same timeline as the 3D mechanisms.
 export const visualGuidance={
+ lipid:[
+  ['Glycerol backbone','Both examples contain a three-carbon glycerol backbone. Yellow highlights its carbon atoms; gray, coral, and ivory identify carbon, oxygen, and hydrogen in the full molecules.'],
+  ['Three ester linkages','Each glycerol oxygen joins a fatty-acid carbonyl carbon through an ester linkage: –O–C(=O)–. Three linkages connect the three chains.'],
+  ['Three fatty-acid chains','Tristearin contains three saturated 18-carbon stearate chains; triolein contains three 18-carbon oleate chains. A typical phospholipid instead has two tails and a phosphate-containing head.'],
+  ['Cis double bonds','Triolein has one cis C=C in each chain, between carbons 9 and 10 counted from the carbonyl carbon. Its formula has six fewer hydrogens. Fats and oils are mixtures, and their physical state also depends on temperature.'],
+ ],
  organelles:[
   ['Synthesis in rough ER','Ribosomes on the rough ER feed secretory proteins into its lumen. Follow the teal cargo packets inside the cell cutaway.'],
   ['ER export','Membrane carriers move cargo toward the Golgi. Blocking export retains the cargo in the ER instead of sending it through the cytosol.'],
