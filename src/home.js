@@ -117,7 +117,7 @@ function createHomeModel(container) {
   }};
 }
 
-export function createHome({onLessons, onExplore}) {
+export function createHome({onLessons, onExplore, onModels}) {
   const page = document.createElement('main');
   page.id = 'home-page'; page.hidden = true; page.setAttribute('aria-labelledby', 'home-title');
   page.innerHTML = `
@@ -127,11 +127,13 @@ export function createHome({onLessons, onExplore}) {
       <div class="home-actions">
         <button id="home-lessons">Lessons <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4Zm8 2v14"/></svg></button>
         <button id="home-explore">Zoom In <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+        <button id="home-model-search">Model Search <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button>
       </div>
     </div>`;
   document.body.append(page);
   page.querySelector('#home-lessons').onclick = onLessons;
   page.querySelector('#home-explore').onclick = onExplore;
+  page.querySelector('#home-model-search').onclick = onModels;
   let model;
   return {show(value, focus = false) {
     page.hidden = !value;

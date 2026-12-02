@@ -179,7 +179,7 @@ export class BiologyScene extends ModelBuilders {
     const distance=(['lesson-lab','lesson-puzzle'].includes(first?.id)||detailed)&&extent
       ?8*(this.activeView?.processRig?.cameraScale||1)*Math.max(1,(extent.y+.2*extent.z)/4.5,(extent.x+.2*extent.z)/(4.5*this.camera.aspect))
       :11.5*Math.max(1,widthFraction/this.camera.aspect);
-    this.camera.position.normalize().multiplyScalar(distance);
+    this.camera.position.normalize().multiplyScalar(distance*(this.viewZoom||1));
   }
 
   setDefinitions(definitions) {

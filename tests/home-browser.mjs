@@ -16,7 +16,7 @@ try {
   const page = await browser.newPage({viewport:{width:1440,height:960}, reducedMotion:'no-preference'}); watch(page);
   await page.goto(base); await page.locator('#home-art[data-render="ready"]').waitFor(); await frame(page);
   assert.equal(new URL(page.url()).hash, '');
-  assert.deepEqual(await page.locator('button:visible').allTextContents(), ['Lessons ', 'Zoom In ']);
+  assert.deepEqual(await page.locator('button:visible').allTextContents(), ['Lessons ', 'Zoom In ', 'Model Search ']);
   assert.equal(await page.locator('#app').evaluate(el => el.inert), true);
   assert.equal(await page.locator('#viewer').isVisible(), false);
   await page.waitForFunction(() => Number(document.querySelector('#home-art').dataset.rotation) > .03);
@@ -27,7 +27,7 @@ try {
   const paused = await page.locator('#home-art').getAttribute('data-rotation');
   await page.waitForTimeout(180); assert.equal(await page.locator('#home-art').getAttribute('data-rotation'), paused);
   await page.keyboard.press('Space'); await page.locator('#home-art[data-motion="animated"]').waitFor();
-  check('Home has a moving 3D helix and exactly two visible buttons; explorer controls stay hidden and inert');
+  check('Home has a moving 3D helix and exactly three visible buttons; explorer controls stay hidden and inert');
 
   await page.locator('#home-lessons').click(); await page.locator('#lesson-dashboard').waitFor();
   assert.equal(await page.locator('.unit-card').count(), 8);assert.match(page.url(),/#lessons$/);
@@ -50,7 +50,7 @@ try {
 
   await page.locator('#home-explore').click();await page.locator('#explore-start').waitFor();
   assert.equal(await page.locator('#viewer').isHidden(),true);assert.equal(await page.locator('#home-page').isHidden(),true);
-  assert.equal(await page.locator('[data-start-molecule]').count(),29);
+  assert.equal(await page.locator('[data-start-molecule]').count(),31);
   assert.equal(await page.locator('#app').evaluate(el=>el.inert),false);
   const stopped=await page.locator('#home-art').getAttribute('data-rotation');await page.waitForTimeout(180);assert.equal(await page.locator('#home-art').getAttribute('data-rotation'),stopped);
   await page.screenshot({path:'test-results/home/starting-molecules.png'});
