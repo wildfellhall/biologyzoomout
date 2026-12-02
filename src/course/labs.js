@@ -1,6 +1,7 @@
 import {visualGuidance} from './visual-guidance.js';
 import {replicationState,translationState} from '../reaction-state.js';
 import {divisionState,divisionStages} from '../division-state.js';
+import {osmosisState,osmosisOptions} from './osmosis-state.js';
 const o=(id,label)=>({id,label});
 const lab=(visual,prompt,options,measure,note,beats)=>({visual,prompt,options:options.map(([id,label])=>o(id,label)),measure,note,beats});
 const demo='Illustrative model with chosen parameters, not measured rates or a molecular-dynamics simulation. ';
@@ -18,7 +19,7 @@ export const labs={
  permeability:lab('transport','Without transport proteins, which supplied solute crosses the lipid core more readily?',[['normal','Small nonpolar solute'],['ion','Hydrated ion']],'Particles crossed',demo+'Twenty particles start outside. An ion is impermeant here; solute concentration and area are held fixed.',['Equal starting counts','Lipid barrier','Solute compatibility','Crossing outcome']),
  'active-transport':lab('transport','Can the modeled pump continue uphill movement without ATP?',[['normal','ATP available'],['no-atp','ATP absent']],'Particles pumped',demo+'A unidirectional ATP-dependent pump is isolated from passive leaks. Gradient direction is supplied, not inferred from particle color.',['Energy available','Pump binds','Coupled transport','Uphill accumulation']),
  channel:lab('transport','How does closing the only compatible channel affect net transfer?',[['normal','Channel open'],['closed','Channel closed']],'Particles below',demo+'Equal-volume compartments begin at 20:4. The closed lipid core is impermeant to this solute; an open channel tends toward 12:12.',['20 above / 4 below','Channel access','Bidirectional movement','Compare net transfer']),
- osmosis:lab('osmosis','How does external nonpenetrating solute affect the volume of an animal cell?',[['normal','Outside hypertonic'],['hypotonic','Outside hypotonic'],['isotonic','Outside isotonic']],'Relative cell volume',demo+'Water crosses; the compared solute does not. No cell wall, active regulation, or lysis is modeled.',['Solute difference','Water crosses','Volume changes','Compare balance']),
+ osmosis:lab('osmosis','How do tonicity, a cell wall, and a contractile vacuole affect water balance?',osmosisOptions.map(o=>[o.id,o.label]),'Relative cell volume',demo+'Water crosses the plasma membrane; the compared solute does not. Animal, plant, and freshwater-protist views isolate different responses. Plant wall dimensions stay fixed. The protist shows one representative vacuole and one fill/discharge cycle; ATP supports ion transport, not a direct water pump. Volumes, water-accounting units and turgor are illustrative, not pressure measurements. Lysis and other effects of ATP loss are excluded.',['Water gradient','Water movement','Cell response','Water balance']),
  vesicles:lab('vesicle','Trace the same bulk cargo during inward versus outward membrane transport.',[['normal','Exocytosis'],['endocytosis','Endocytosis']],'Cargo packets outside',demo+'Six packets move as vesicular cargo; the model isolates membrane enclosure and fusion rather than free diffusion.',['Cargo location','Membrane movement','Fusion or enclosure','New compartment']),
  compartments:lab('gradient','What happens to a separated concentration difference when a boundary leaks?',[['normal','Selective boundary'],['leaky','Leaky boundary']],'Gradient retained (%)',demo+'A preexisting difference decays only in the leak treatment. Active pumping is excluded.',['Different compartments','Boundary selectivity','Controlled or uncontrolled flux','Difference retained']),
  endosymbiosis:lab('symbiosis','Compare evidence that discriminates bacterial ancestry from a generic vesicle origin.',[['normal','Gene and ribosome evidence'],['shape','Shape alone']],'Independent evidence types','An evidence comparison, not a simulation of an observed historical event. Molecular ancestry and bacterial-like translation are independent of general rounded shape. Counts are observations considered, not confidence scores.',['Candidate histories','Compare observations','Independent support','Limit the inference']),
@@ -68,6 +69,7 @@ export const labs={
 };
 for(const [kind,stages] of Object.entries(visualGuidance))labs[kind].stages=stages.map(([title,text],i)=>({at:i/4,title,text}));
 labs.photosynthesis.seconds=48;labs.respiration.seconds=48;
+labs.osmosis.seconds=32;
 labs.photosynthesis.note+=' Enlarged protein shapes and electron/H⁺ tracers show roles and directions, not atomic structures or stoichiometric particle counts. The final view tracks carbon skeletons for one net G3P: 3 CO₂, 9 ATP, and 6 NADPH. Display time is not reaction time.';
 labs.respiration.note+=' Enlarged protein shapes and electron/H⁺ tracers are illustrative. Carbon skeletons summarize pathway accounting; the cycle view does not track labeled carbon through individual turns. The membrane rotor turns while the ATP synthase catalytic head remains fixed. Fermentation supplies NAD⁺, not additional ATP.';
 for(const kind of ['mitosis','meiosis'])Object.assign(labs[kind],{stages:divisionStages[kind],beats:divisionStages[kind].map(s=>s.title),seconds:kind==='mitosis'?42:64,name:kind==='mitosis'?'Cell cycle & mitosis':'Meiosis I & II'});
@@ -84,6 +86,7 @@ function sampleDrift(n,g){const random=rng(2027);let p=.5;for(let generation=0;g
 export function sampleLab(kind,t,condition='normal'){
  t=clamp(t);const config=labs[kind];if(!config)throw new Error(`Unknown lab ${kind}`);
  if(kind==='mitosis'||kind==='meiosis')return divisionState(kind,t,condition);
+ if(kind==='osmosis')return {t,condition,kind,level:t,distribution:null,axis:'Model progress',...osmosisState(t,condition)};
  const s={t,condition,kind,phase:Math.min(3,Math.floor(t*4)),value:0,level:t,distribution:null,axis:'Model progress'};
  const v=condition!=='normal',step=ramp(t,.15,.85),end=ramp(t,.65,1);
  switch(kind){
@@ -101,7 +104,6 @@ export function sampleLab(kind,t,condition='normal'){
   case 'permeability':s.value=v?0:Math.floor(16*step);s.blocked=v;break;
   case 'active-transport':s.value=v?0:Math.floor(12*step);s.blocked=v;break;
   case 'channel':s.value=4+(v?0:Math.floor(8*step));s.blocked=v;break;
-  case 'osmosis':s.value=1+(condition==='hypotonic'?.55:condition==='isotonic'?0:-.45)*step;s.radius=Math.cbrt(s.value);break;
   case 'vesicles':s.value=v?(t<.55?6:0):(t>=.55?6:0);s.inward=v;break;
   case 'compartments':s.value=100*(v?Math.exp(-4*t):1);break;
   case 'endosymbiosis':s.value=v?0:Math.floor(2*step);s.supported=!v;break;

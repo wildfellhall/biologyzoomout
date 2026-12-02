@@ -601,6 +601,7 @@ try {
         scene.focus({id:'lesson-lab',data:{id:view.lab,topic:view.lab}});
         $('#model-select').hidden=true;$('#model-name').hidden=false;$('#model-name').textContent=`Topic ${view.lab}`;$('#model-formula').textContent='';$('#model-size').textContent='';
         state.process=view.process;scene.setProcess(view.process);
+        if(view.condition)scene.setExperiment({condition:view.condition});
       }else activateProcess(view.process);
       scene.setEnvironment(view.environment||'favor-a');$('#selection-environment').value=view.environment||'favor-a';
       scene.playProcess(false);scene.seekProcess(view.at||0);

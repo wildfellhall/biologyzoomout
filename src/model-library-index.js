@@ -6,6 +6,7 @@ import {processes,processesFor} from './processes.js';
 import {modelInfo} from './content.js';
 import {structureInfo} from './structures.js';
 import {pathwayInfo} from './pathways.js';
+import {osmosisSources} from './course/osmosis-state.js';
 
 const aliases={
  '3.4':'photosynthesis calvin benson cycle light dependent independent reactions carbon fixation rubisco chlorophyll photophosphorylation',
@@ -13,7 +14,7 @@ const aliases={
  '1.5':'fats oils triglycerides triacylglycerols saturated unsaturated ester glycerol lipids',
  '1.7':'protein polypeptide amino acids denaturation tertiary folding',
  '2.1':'cells cell organelles rough endoplasmic reticulum golgi secretory pathway',
- '2.7':'osmosis tonicity hypotonic hypertonic isotonic water movement',
+ '2.7':'osmosis tonicity hypotonic hypertonic isotonic water movement osmoregulation contractile vacuole freshwater protist turgor plasmolysis',
  '4.5':'mitosis cell division interphase prophase metaphase anaphase telophase cytokinesis',
  '5.1':'meiosis gametes haploid diploid homologous chromosomes',
  '6.2':'dna replication helicase polymerase ligase okazaki fragments leading lagging strands',
@@ -34,6 +35,9 @@ export function createModelCatalog(molecules,ontology){
  const moleculeMap=new Map(molecules.map(m=>[m.id,m])),nodeMap=new Map(ontology.nodes.map(n=>[n.id,n])),entries=[];
  const add=e=>{e.titleText=normalizeSearch(e.title);e.text=normalizeSearch(`${e.title} ${e.topic||''} ${e.description} ${e.terms||''} ${aliases[e.topic||e.model]||''}`);e.words=e.text.split(/\s+/);entries.push(e);};
  for(const l of courseLessons){const c=contentFor(l.topic),lab=labs[c.sim];add({id:l.id,title:l.title,description:c.objective,category:'animations',topic:l.topic,units:[l.unitNumber],model:'lesson-lab',process:`topic-${l.topic}`,lesson:l.id,definition:{id:'lesson-lab',data:{id:l.topic,topic:l.topic}},options:lab.options,stageTitles:(lab.stages||[]).map(s=>s.title),note:lab.note,source:l.source,terms:`${c.explanation} ${lab.prompt} ${(lab.stages||[]).map(s=>`${s.title} ${s.text}`).join(' ')} ${l.nodes.map(id=>nodeMap.get(id)?.label||'').join(' ')}`});}
+ const waterBalance=entries.find(e=>e.topic==='2.7');
+ add({...waterBalance,id:'animation:osmoregulation',title:'Osmoregulation · contractile vacuole',description:'Follow water collection and discharge in a freshwater protist. Block collection to see why its cell volume rises.',condition:'regulated',lessonPart:'example',options:labs.osmosis.options.filter(o=>['regulated','pump-blocked'].includes(o.id)),source:osmosisSources.regulation,terms:'osmoregulation contractile vacuole freshwater protist paramecium ATP ion transport filling discharge water balance'});
+ add({...waterBalance,id:'animation:plant-tonicity',title:'Plant tonicity · turgor and plasmolysis',description:'Compare a plant cell in hypotonic, isotonic and hypertonic surroundings. Watch the vacuole change while the wall stays fixed.',condition:'plant-hypotonic',options:labs.osmosis.options.filter(o=>o.id.startsWith('plant-')),source:osmosisSources.tonicity,terms:'plant tonicity turgor pressure plasmolysis flaccid vacuole cell wall osmosis'});
  for(const item of createSearchIndex(molecules,ontology).filter(e=>e.kind==='models')){
   const m=moleculeMap.get(item.id),info=m||pathwayInfo[item.id]||structureInfo[item.id]||modelInfo[item.id];
   const units=[...new Set((info.nodes||[]).map(id=>Number(id.match(/^APBIO-(\d)/)?.[1])).filter(Boolean))];

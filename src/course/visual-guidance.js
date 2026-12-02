@@ -13,10 +13,10 @@ export const visualGuidance={
   ['Surface release','A carrier fuses with the plasma membrane, releasing luminal cargo outside. The displayed count tracks the twelve teaching packets.'],
  ],
  osmosis:[
-  ['Compare compartments','The golden solute stays outside the membrane. Blue water tracers can cross in either direction.'],
-  ['Net water movement','Different numbers of inward and outward tracers indicate net movement; individual water molecules still move both ways.'],
-  ['Volume changes','The membrane expands or contracts while the nucleus and other organelles remain recognizable.'],
-  ['Compare tonicity','Hypotonic surroundings increase cell volume; hypertonic surroundings decrease it. Isotonic conditions balance net movement.'],
+  ['Water gradient','Compare nonpenetrating solute inside and outside the cell. Water can cross the plasma membrane in both directions.'],
+  ['Water movement','Follow net water entry or loss. In the protist view, an ATP-dependent collection system gathers excess water into a contractile vacuole.'],
+  ['Cell response','Animal-cell volume changes, plant-cell walls resist expansion, and a freshwater protist collects water before discharge.'],
+  ['Water balance','Compare passive osmotic balance with active osmoregulation. A contractile vacuole discharges excess water while osmotic entry continues.'],
  ],
  photosynthesis:[
   ['Chloroplast compartments','Stacks of thylakoids form grana inside the chloroplast. The fluid around them is the stroma. The next view enlarges one thylakoid membrane so you can follow its proteins and the two sides it separates.'],

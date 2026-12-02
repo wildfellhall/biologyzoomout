@@ -29,11 +29,12 @@ export function createModelLibrary({molecules,ontology,protein,canAutoplay,onRou
   active=entry;lastEntry=entry.id;$('#model-catalog').hidden=true;$('#model-player').hidden=false;
   $('#model-results-back').href=modelLibraryHref(params);$('#model-player-title').textContent=entry.title;
   $('#model-description').textContent=entry.description;$('#model-qualification').textContent=entry.note||'';$('#model-source').hidden=!entry.source;$('#model-source').href=entry.source||'#';
-  $('#model-lesson').hidden=!entry.lesson;$('#model-lesson').href=entry.lesson?`#lesson=${entry.lesson}&part=observe`:'#';
+  $('#model-lesson').hidden=!entry.lesson;$('#model-lesson').href=entry.lesson?`#lesson=${entry.lesson}&part=${entry.lessonPart||'observe'}`:'#';
   $('#model-picked').hidden=true;$('#model-about').open=false;
   const config=entry.process&&processes[entry.process];
   $('#model-stage-label').hidden=!config;$('#model-stage').innerHTML=config?(entry.stageTitles?.length?entry.stageTitles:config.steps).map((text,i)=>`<option value="${i}">${esc(text)}</option>`).join(''):'';
   $('#model-condition-label').hidden=!entry.options;$('#model-condition').innerHTML=(entry.options||[]).map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('');
+  if(entry.condition)$('#model-condition').value=entry.condition;
   $('#model-time').hidden=!config;$('#model-clock').hidden=!config;$('#model-replay').hidden=!config;$('#model-play').hidden=false;
   if(!scene){scene=new BiologyScene($('#model-player-scene'),{
    onProcess:onFrame,onPosition(){},onZoom:zoom,
@@ -48,6 +49,7 @@ export function createModelLibrary({molecules,ontology,protein,canAutoplay,onRou
   });$('#model-player-scene').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.sign(e.deltaY)*.18);},{passive:false});}
   const def={...entry.definition,protein};scene.active=true;scene.viewZoom=1;scene.setProcess(null);scene.setDefinitions([def]);scene.seek(0,true);scene.resetView();scene.setLabels(false);$('#model-labels').setAttribute('aria-pressed','false');
   scene.setPaused(!!config||scene.reducedMotion);scene.setProcess(entry.process);
+  if(entry.condition)scene.setExperiment({condition:entry.condition});
   if(config)scene.playProcess(canAutoplay()&&!scene.reducedMotion);
   else{$('#model-play').textContent=scene.paused?'Rotate':'Pause rotation';$('#model-play').setAttribute('aria-label',scene.paused?'Rotate model':'Pause rotation');$('#model-caption').textContent='Drag to rotate · scroll or pinch to zoom';}
   if(!scene.renderer)$('#model-play').hidden=true;

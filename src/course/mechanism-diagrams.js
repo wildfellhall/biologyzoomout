@@ -59,10 +59,8 @@ export function mechanismDiagram(kind,s){
   for(const p of transportPositions(kind,s))body+=dot(295+p[0]*90,110-p[1]*30,4,blue);
   body+=t(295,26,kind==='active-transport'?(s.blocked?'No ATP: pump stopped':'ATP → ADP + Pᵢ powers uphill transfer'):kind==='channel'?(s.blocked?'Channel closed':`${24-s.value} outside / ${s.value} inside`):kind==='permeability'?(s.blocked?'Hydrated ion remains outside':'Small nonpolar solute enters the lipid core'):`${s.value.toFixed(0)}% of the initial difference retained`)+note('Particles are conserved across the two compartments.');
  }else if(kind==='osmosis'){
-  title='Osmosis changes cell volume while nonpenetrating solute stays outside';
-  body+=`<ellipse cx="295" cy="106" rx="${70*s.radius}" ry="${48*s.radius}" fill="#e1e9dc" stroke="${green}" stroke-width="3"/>`;
-  for(let i=0;i<(s.condition==='hypotonic'?4:s.condition==='isotonic'?9:16);i++)body+=dot(75+(i%4)*27,65+Math.floor(i/4)*25,5,gold);
-  body+=t(295,112,'Cell')+t(195,90,'→')+t(195,128,'←')+t(295,25,`Volume: ${s.value.toFixed(2)} × initial`)+t(467,104,'Water crosses')+note('Both directions continue; unequal flux gives net water movement.');
+  title=s.regulation?'Contractile-vacuole osmoregulation balances water entry and discharge':'Tonicity changes water balance in animal and plant cells';
+  body=s.regulation?flow([['Freshwater','Net osmotic entry'],['Contractile vacuole',s.blocked?'Collection blocked':s.poreOpen?'Pore open: discharge':s.t===1?'Cycle complete':'Collecting water'],['Cell volume',`${s.value.toFixed(2)} × initial`]],s.blocked?['→','×']:['→','→'])+note(s.blocked?'Water still enters; blocked collection prevents discharge.':'ATP supports ion transport; water follows osmotically.'):flow([['Surroundings',s.tonicity],['Net water movement',s.net==='balanced'?'Balanced exchange':s.net],['Cell response',s.status]])+note(s.plant?'Wall dimensions stay fixed. Turgor can balance osmotic entry.':'Water crosses both ways; nonpenetrating solute remains on its side.');
  }else if(kind==='vesicles'){
   title='Bulk cargo changes compartments through membrane enclosure or fusion';body=flow([['Outside',`${s.value} cargo packets`],['Membrane',s.inward?'Enclosure':'Fusion'],['Inside',`${6-s.value} cargo packets`]],s.inward?['→','→']:['←','←'])+note('Cargo remains within a vesicle lumen until membrane continuity changes.');
  }else if(kind==='endosymbiosis'){

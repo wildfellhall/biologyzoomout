@@ -67,6 +67,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 .model-labels, .view-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .hotspot { position: absolute; transform: translate(-50%,-50%); border: 1px solid var(--line); border-radius: 2px; padding: 6px 9px; font-size: 10px; white-space: nowrap; color: var(--ink); background: var(--surface-glass); backdrop-filter: blur(8px); pointer-events: auto; }
 .hotspot:before { content: ''; display: inline-block; width: 4px; height: 4px; margin: 0 6px 1px 0; border-radius: 50%; background: var(--accent); }
+.hotspot.osmosis-label { max-width:min(260px,80%); white-space:normal; text-align:center; line-height:1.4; }
 .process-label { font: 9px ui-monospace,monospace; padding: 4px 6px; border: 0; background: var(--paper-glass); pointer-events: none; }
 .process-label:before { display: none; }
 .atom-popover { position: absolute; z-index: 4; left: 38px; top: 230px; display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); background: var(--surface); padding: 12px; box-shadow: 0 12px 35px #273d3210; }

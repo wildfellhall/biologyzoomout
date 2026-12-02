@@ -30,7 +30,7 @@ export const courseLessons=courseContent.map((c,index)=>{
    {id:'explain',type:'explain',title:topic.title,body:c.explanation,view:view(),cues},
    {id:'predict',type:'question',title:'Concept check',...assessment(c.predict,index%4,fourthOptions[c.topic].slice(0,2)),view:view(.12)},
    {id:'experiment',type:'experiment',title:config.prompt,body:'Record a prediction, run a comparison, and use the observed result to explain the mechanism. Keep the listed assumptions in view when extending your conclusion.',view:view(),cues},
-   {id:'example',type:'explain',title:'Work through an example',body:c.example,view:view(.5),cues},
+   {id:'example',type:'explain',title:'Work through an example',body:c.example,view:c.topic==='2.7'?{...view(),condition:'regulated'}:view(.5),cues},
    {id:'transfer',type:'question',title:'Apply the idea in a new case',...assessment(c.transfer,(index+1)%4,fourthOptions[c.topic].slice(2)),view:view(.1)},
    {id:'recall',type:'recall',title:'Reconstruct the explanation',prompt:c.recall,rubric:c.rubric,sample:c.sample,view:view(0,false)},
   ]};

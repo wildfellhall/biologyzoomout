@@ -4,6 +4,7 @@ import {cellAnatomy,organelleAnatomy} from '../detailed-models.js';
 import {sampleLab} from './labs.js';
 import {clamp,ramp,point,transportPositions} from './visual-state.js';
 import {makeEnergyLesson} from './energy-models.js';
+import {makeOsmosisLesson} from './osmosis-models.js';
 const C={head:'#8daaa0',tail:'#c5ab77',cargo:'#60b8b9',active:'#d9b85d',inactive:'#8094a0',red:'#b96650'};
 const box=(a,b)=>new THREE.Box3(new THREE.Vector3(...a),new THREE.Vector3(...b));
 function carrier(parent){const g=group(parent);organic(g,[0,0,0],[.22,.22,.22],'#caa0af',{cut:true});rim(g,[.22,.22],'#e3bcc4',.015);return g;}
@@ -24,13 +25,14 @@ function membrane(parent,{pore=false}={}){
 }
 export function makeCellularLesson(kind,visual){
  if(kind==='photosynthesis'||kind==='respiration'){makeEnergyLesson.call(this,kind);return true;}
+ if(kind==='osmosis'){makeOsmosisLesson.call(this);return true;}
  const supported=['organelles','cell-size','lipid','membrane-fluidity','permeability','active-transport','channel','osmosis','vesicles','compartments','endosymbiosis','enzyme','enzyme-environment','coupling','photosynthesis','respiration','communication','reception','cascade'];
  if(!supported.includes(kind))return false;
  const root=this.root,updates=[];
  let bounds=box([-3.6,-2.7,-2],[3.6,2.7,2]);
  const label=(text,p,visibleWhen)=>{this.annotation(text,p,{processOnly:true,visibleWhen});return this.annotations.at(-1).element;};
  const finish=()=>{this.processRig={bounds,cameraScale:.92,visualFamily:`cellular-${kind}`,update:s=>{const state=s||sampleLab(kind,0);updates.forEach(f=>f(state));}};this.processRig.update(null);return true;};
- if(['organelles','vesicles','cell-size','osmosis','endosymbiosis'].includes(kind)){
+ if(['organelles','vesicles','cell-size','endosymbiosis'].includes(kind)){
   const body=cellAnatomy(root,false);
   if(kind==='organelles'){
    bounds=box([-3.7,-2.7,-1.9],[4.1,2.7,2]);
@@ -50,17 +52,11 @@ export function makeCellularLesson(kind,visual){
    const cargo=Array.from({length:6},(_,i)=>protein(root,[0,0,0],C.cargo,.05));
    const status=label('',[.2,2.5,.2]);label('Cell interior',[1,.45,1.3]);label('Cell exterior',[3.6,1,.5]);
    updates.push(s=>{const u=s.inward?1-s.t:s.t,pos=point([1.8,-.3,1],[2.85,.15,.5],ramp(u,0,.55));ves.position.set(...pos);ves.visible=u<.55;ves.scale.set(1.7*(1+.3*ramp(u,.4,.55)),1.7,1.7);cargo.forEach((p,i)=>{const f=ramp(u,.55,1);p.position.set(pos[0]+f*.95+(i%2-.5)*.13,pos[1]+(i%3-1)*(.1+.2*f),pos[2]+.1*Math.sin(i));});status.textContent=`${s.inward?'Membrane encloses cargo':'Vesicle fuses with membrane'} · ${s.value} packets outside`;});
-  }else if(kind==='cell-size'||kind==='osmosis'){
+  }else if(kind==='cell-size'){
    bounds=box([-4.3,-3.5,-2.4],[4.3,3.5,2.4]);
-   const skin=[];body.traverse(o=>{if(o.isMesh&&o.userData.inspect==='membrane')skin.push({o,scale:o.scale.clone()});});
-   const waters=Array.from({length:24},()=>ball(root,[0,0,0],.055,'#7ac4db','atom'));
-   const solute=Array.from({length:28},(_,i)=>protein(root,[Math.cos(i*2.4)*3.6,Math.sin(i*2.4)*2.8,.4],C.active,.055));
    const status=label('',[0,3.15,.3]);
    updates.push(s=>{
-    if(kind==='cell-size'){body.scale.setScalar(s.radius/4);status.textContent=`Radius ${s.radius.toFixed(1)} μm · surface / volume ${s.value.toFixed(2)} μm⁻¹`;}
-    else{skin.forEach(({o,scale})=>o.scale.copy(scale).multiplyScalar(s.radius));status.textContent=`Cell volume ${s.value.toFixed(2)} × initial · solute stays outside`;}
-    solute.forEach((o,i)=>o.visible=kind==='osmosis'&&i<(s.condition==='hypotonic'?6:s.condition==='isotonic'?16:28));
-    waters.forEach((w,i)=>{w.visible=kind==='osmosis';const inward=s.condition==='hypotonic'?i<18:s.condition==='isotonic'?i%2===0:i<6;const u=(s.t*2+i/24)%1,a=i*2.399,r=inward?3.8-1.4*u:2.4+1.4*u;w.position.set(Math.cos(a)*r,Math.sin(a)*r*.76,.8);});
+    body.scale.setScalar(s.radius/4);status.textContent=`Radius ${s.radius.toFixed(1)} μm · surface / volume ${s.value.toFixed(2)} μm⁻¹`;
    });
   }else{
    body.scale.setScalar(.65);body.position.x=.85;
